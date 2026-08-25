@@ -1,6 +1,6 @@
 use crate::encode::{encode_to_target_size, encode_with_quality, flatten_on_white, EncFormat};
 use crate::resize::{compute_target_size, ResizeMode};
-use image::{DynamicImage, GenericImageView};
+use image::DynamicImage;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
