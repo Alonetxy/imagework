@@ -21,15 +21,19 @@ const emit = defineEmits<{ export: [target: 'dir' | 'subDir'] }>();
     </div>
 
     <div v-else class="progress">
+      <div class="status-row">
+        <span class="spinner"></span>
+        <p v-if="progress">
+          处理中 {{ progress.done }}/{{ progress.total }}：{{ progress.filename }}
+        </p>
+        <p v-else>正在处理图片，请稍候…</p>
+      </div>
       <div class="bar">
         <div
           class="bar-fill"
           :style="{ width: progress ? `${(progress.done / progress.total) * 100}%` : '0%' }"
         ></div>
       </div>
-      <p v-if="progress">
-        处理中 {{ progress.done }} / {{ progress.total }}：{{ progress.filename }}
-      </p>
     </div>
 
     <div v-if="summary" class="summary" :class="{ hasError: summary.failed.length > 0 }">
@@ -55,7 +59,15 @@ button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
 button.primary:hover:not(:disabled) { background: #1d4ed8; }
 .bar { height: 10px; background: #e5e5e5; border-radius: 5px; overflow: hidden; }
 .bar-fill { height: 100%; background: #2563eb; transition: width 0.2s; }
-.progress p { font-size: 13px; color: #555; }
+.progress { display: flex; flex-direction: column; gap: 8px; }
+.status-row { display: flex; align-items: center; gap: 10px; }
+.status-row p { font-size: 13px; color: #555; margin: 0; }
+.spinner {
+  width: 16px; height: 16px; flex-shrink: 0;
+  border: 2px solid #dbeafe; border-top-color: #2563eb;
+  border-radius: 50%; animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 .summary { font-size: 13px; }
 .summary.hasError p { color: #b45309; }
 .summary ul { margin: 6px 0 0; padding-left: 20px; max-height: 120px; overflow-y: auto; }

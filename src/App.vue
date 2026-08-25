@@ -26,6 +26,14 @@ const busy = ref(false);
 const progress = ref<ProgressPayload | null>(null);
 const summary = ref<ProcessSummary | null>(null);
 const paramError = ref('');
+const toast = ref<{ msg: string; ok: boolean } | null>(null);
+let toastTimer: ReturnType<typeof setTimeout> | null = null;
+
+function showToast(msg: string, ok: boolean) {
+  toast.value = { msg, ok };
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (toast.value = null), 4000);
+}
 
 const validationError = computed(() =>
   validateParams({
@@ -73,8 +81,19 @@ async function doExport(target: 'dir' | 'subDir') {
       output,
     };
     summary.value = await invoke<ProcessSummary>('process_images', { args });
+    if (summary.value.failed.length === 0) {
+      showToast(`处理完成：成功 ${summary.value.succeeded} 张`, true);
+    } else if (summary.value.succeeded > 0) {
+      showToast(
+        `处理完成：成功 ${summary.value.succeeded} 张，失败 ${summary.value.failed.length} 张`,
+        false,
+      );
+    } else {
+      showToast(`处理失败：${summary.value.failed.length} 张均未成功`, false);
+    }
   } catch (e) {
     paramError.value = String(e);
+    showToast(`处理出错：${String(e)}`, false);
   } finally {
     busy.value = false;
     progress.value = null;
@@ -102,6 +121,10 @@ async function doExport(target: 'dir' | 'subDir') {
       :can-export="count > 0 && !validationError"
       @export="doExport"
     />
+
+    <div v-if="toast" class="toast" :class="toast.ok ? 'toast-ok' : 'toast-err'">
+      {{ toast.msg }}
+    </div>
   </main>
 </template>
 
@@ -116,4 +139,18 @@ async function doExport(target: 'dir' | 'subDir') {
 }
 h1 { font-size: 20px; margin: 0; }
 .error { color: #dc2626; font-size: 13px; margin: 0; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  z-index: 100;
+}
+.toast-ok { background: #16a34a; }
+.toast-err { background: #d97706; }
 </style>
