@@ -2,7 +2,7 @@
 import { onMounted, onUnmounted, ref } from 'vue';
 import { invoke } from '@tauri-apps/api/core';
 import { convertFileSrc } from '@tauri-apps/api/core';
-import { getCurrentWebview } from '@tauri-apps/api/webview';
+import { listen } from '@tauri-apps/api/event';
 import { useFileList } from '../composables/useFileList';
 import { formatBytes, isImagePath } from '../types';
 
@@ -21,7 +21,7 @@ function showNotice(msg: string) {
 }
 
 onMounted(async () => {
-  unlisten = await getCurrentWebview().on<{ paths: string[] }>(
+  unlisten = await listen<{ paths: string[] }>(
     'tauri://drag-drop',
     async (event) => {
       const dropped = event.payload.paths.filter(isImagePath);
