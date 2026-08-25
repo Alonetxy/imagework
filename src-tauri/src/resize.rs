@@ -5,7 +5,12 @@ use serde::{Deserialize, Serialize};
 pub enum ResizeMode {
     Percent { value: f64 },
     MaxSide { px: u32 },
-    Exact { w: u32, h: u32, keep_ratio: bool },
+    Exact {
+        w: u32,
+        h: u32,
+        #[serde(rename = "keepRatio")]
+        keep_ratio: bool,
+    },
     None,
 }
 
@@ -98,5 +103,18 @@ mod tests {
     #[test]
     fn none_mode_returns_none() {
         assert_eq!(compute_target_size(800, 600, &ResizeMode::None), None);
+    }
+
+    #[test]
+    fn deserializes_frontend_camel_case_json() {
+        // 前端发送的 JSON 字段名为 camelCase（keepRatio）
+        let mode: ResizeMode = serde_json::from_str(
+            r#"{"kind":"exact","w":200,"h":200,"keepRatio":true}"#,
+        )
+        .unwrap();
+        assert!(matches!(
+            mode,
+            ResizeMode::Exact { w: 200, h: 200, keep_ratio: true }
+        ));
     }
 }
